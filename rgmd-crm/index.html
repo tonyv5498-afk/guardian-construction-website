@@ -2702,9 +2702,9 @@ function initApp() {
         if (jobsMap) return;
         jobsMap = L.map('jobs-map', { zoomControl: true, scrollWheelZoom: false })
                    .setView([42.3314, -83.0458], 10); // Metro Detroit
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/">CARTO</a>',
-            subdomains: 'abcd',
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            subdomains: 'abc',
             maxZoom: 19,
         }).addTo(jobsMap);
     }
@@ -2850,9 +2850,9 @@ function initApp() {
         if (fullMap) return;
         fullMap = L.map('fullmap-container', { zoomControl: true, scrollWheelZoom: true })
                    .setView([42.3314, -83.0458], 10);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/">CARTO</a>',
-            subdomains: 'abcd',
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            subdomains: 'abc',
             maxZoom: 19,
         }).addTo(fullMap);
     }
