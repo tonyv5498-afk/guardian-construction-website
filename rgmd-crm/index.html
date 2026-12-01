@@ -1450,7 +1450,7 @@
         </div>
     </div>
     <!-- Map fills remaining height -->
-    <div id="fullmap-container" class="flex-1 w-full"></div>
+    <div id="fullmap-container" class="w-full" style="height:calc(100vh - 54px);"></div>
 </div>
 
 <div id="config-banner" class="hidden fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-6">
@@ -2858,7 +2858,6 @@ function initApp() {
     }
 
     async function populateFullMap() {
-        if (!fullMap) initFullMap();
         fullMapMarkers.forEach(m => m.remove());
         fullMapMarkers.length = 0;
 
@@ -2893,7 +2892,7 @@ function initApp() {
         }
 
         if (bounds.length > 0) fullMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-        setTimeout(() => fullMap && fullMap.invalidateSize(), 150);
+        else fullMap.setView([42.3314, -83.0458], 10);
 
         for (const job of needsGeocode) {
             if (_fullMapRunId !== runId) return;
@@ -2924,7 +2923,12 @@ function initApp() {
 
     $('fullmap-btn').addEventListener('click', () => {
         $('fullmap-overlay').classList.remove('hidden');
-        populateFullMap();
+        // Wait for browser to paint the overlay before Leaflet measures the container
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            initFullMap();
+            fullMap.invalidateSize();
+            populateFullMap();
+        }));
     });
     $('fullmap-close').addEventListener('click', () => {
         $('fullmap-overlay').classList.add('hidden');
