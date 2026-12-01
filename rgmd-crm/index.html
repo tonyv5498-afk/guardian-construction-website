@@ -2891,8 +2891,11 @@ function initApp() {
             }
         }
 
-        if (bounds.length > 0) fullMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-        else fullMap.setView([42.3314, -83.0458], 10);
+        // Filter bounds to Metro Detroit area only (avoid geocoding outliers pulling view far away)
+        const detroitBounds = bounds.filter(([lat, lng]) => lat > 41.5 && lat < 43.2 && lng > -84.5 && lng < -82.0);
+        const useBounds = detroitBounds.length > 0 ? detroitBounds : bounds;
+        if (useBounds.length > 0) fullMap.fitBounds(useBounds, { padding: [60, 60], maxZoom: 12 });
+        else fullMap.setView([42.3314, -83.0458], 11);
 
         for (const job of needsGeocode) {
             if (_fullMapRunId !== runId) return;
@@ -2922,6 +2925,7 @@ function initApp() {
     }
 
     $('fullmap-btn').addEventListener('click', () => {
+        $('jobs-map').style.visibility = 'hidden'; // hide small map so it doesn't bleed through
         $('fullmap-overlay').classList.remove('hidden');
         // Wait for browser to paint the overlay before Leaflet measures the container
         requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -2932,6 +2936,7 @@ function initApp() {
     });
     $('fullmap-close').addEventListener('click', () => {
         $('fullmap-overlay').classList.add('hidden');
+        $('jobs-map').style.visibility = '';
         ++_fullMapRunId; // cancel any in-progress geocoding
     });
 
