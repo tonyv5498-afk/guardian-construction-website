@@ -1496,6 +1496,11 @@
                         <option value="remediation_quote">Remediation Quote</option>
                         <option value="reconstruction_quote">Reconstruction Quote</option>
                         <option value="remediation_report">Mold Remediation Report</option>
+                        <optgroup label="─────────────────────">
+                        <option value="photo_report">Photo Documentation Report</option>
+                        <option value="dry_log">Moisture Dry Log</option>
+                        <option value="equipment_list">Equipment List</option>
+                        </optgroup>
                     </select>
                 </div>
                 <div>
@@ -1504,11 +1509,65 @@
                         class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
                 </div>
             </div>
-            <div>
+            <!-- AI types: scope description -->
+            <div id="est-ai-section">
                 <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Scope Description / Notes</label>
-                <textarea id="est-description" rows="9"
+                <textarea id="est-description" rows="8"
                     class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                     placeholder="Describe the work: areas affected, findings, materials, pricing targets, air testing results, timeline...&#10;&#10;Example: Basement mold — heavy growth on rim joists and subfloor across ~400 SF. HEPA vac + antimicrobial. Expect 1–2 days. Target $3,500–4,500. No drywall affected."></textarea>
+            </div>
+            <!-- Photo Report section -->
+            <div id="est-photo-section" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Photos from Drive</span>
+                    <button id="est-fetch-photos-btn"
+                        class="text-xs font-semibold text-white px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity"
+                        style="background:#1B3A6B;">Load from Drive</button>
+                </div>
+                <div id="est-photos-status" class="text-xs text-gray-400 italic">Select the job, then click "Load from Drive" to pull photos.</div>
+                <div id="est-photos-grid" class="space-y-2 max-h-56 overflow-y-auto"></div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Report Notes (optional)</label>
+                    <textarea id="est-photo-notes" rows="2"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                        placeholder="Brief overview notes about what was documented…"></textarea>
+                </div>
+            </div>
+            <!-- Dry Log section -->
+            <div id="est-drylog-section" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Moisture Readings</span>
+                    <button id="est-add-drylog-btn"
+                        class="text-xs font-semibold text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50">+ Add Row</button>
+                </div>
+                <div class="grid text-xs font-semibold text-gray-400 px-1" style="grid-template-columns:90px 1fr 80px 46px 46px 46px 24px;gap:4px;">
+                    <span>Date</span><span>Location</span><span>Material</span><span>Init%</span><span>Cur%</span><span>Tgt%</span><span></span>
+                </div>
+                <div id="est-drylog-rows" class="space-y-1 max-h-56 overflow-y-auto"></div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Technician Notes (optional)</label>
+                    <textarea id="est-drylog-notes" rows="2"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                        placeholder="Additional observations…"></textarea>
+                </div>
+            </div>
+            <!-- Equipment List section -->
+            <div id="est-equip-section" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Equipment Log</span>
+                    <button id="est-add-equip-btn"
+                        class="text-xs font-semibold text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50">+ Add Row</button>
+                </div>
+                <div class="grid text-xs font-semibold text-gray-400 px-1" style="grid-template-columns:1fr 1fr 88px 88px 24px;gap:4px;">
+                    <span>Equipment Type</span><span>Make/Model</span><span>Date In</span><span>Date Out</span><span></span>
+                </div>
+                <div id="est-equip-rows" class="space-y-1 max-h-56 overflow-y-auto"></div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Notes (optional)</label>
+                    <textarea id="est-equip-notes" rows="2"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                        placeholder="Additional notes about equipment…"></textarea>
+                </div>
             </div>
             <button id="est-generate-btn"
                 class="w-full text-white text-sm font-semibold py-3 rounded-xl transition-opacity hover:opacity-90 flex items-center justify-center gap-2"
@@ -1516,7 +1575,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
-                Generate with AI
+                <span id="est-generate-label">Generate with AI</span>
             </button>
         </div>
         <!-- Loading view -->
@@ -2352,11 +2411,117 @@ function initApp() {
         $('est-form-view').classList.remove('hidden');
     });
 
+    // Switch form sections when doc type changes
+    function _estTypeChanged() {
+        const t = $('est-doc-type').value;
+        const isAI = ['remediation_quote','reconstruction_quote','remediation_report'].includes(t);
+        $('est-ai-section').classList.toggle('hidden', !isAI);
+        $('est-photo-section').classList.toggle('hidden', t !== 'photo_report');
+        $('est-drylog-section').classList.toggle('hidden', t !== 'dry_log');
+        $('est-equip-section').classList.toggle('hidden', t !== 'equipment_list');
+        const lbl = $('est-generate-label');
+        if (isAI) lbl.textContent = 'Generate with AI';
+        else if (t === 'photo_report') lbl.textContent = 'Build Photo Report';
+        else lbl.textContent = 'Generate Document';
+        // Seed default rows on first switch
+        if (t === 'dry_log' && $('est-drylog-rows').children.length === 0) {
+            _addDryLogRow(); _addDryLogRow(); _addDryLogRow();
+        }
+        if (t === 'equipment_list' && $('est-equip-rows').children.length === 0) {
+            _addEquipRow(); _addEquipRow();
+        }
+    }
+    $('est-doc-type').addEventListener('change', _estTypeChanged);
+
+    function _addDryLogRow(d) {
+        d = d || {};
+        const today = new Date().toISOString().slice(0,10);
+        const r = document.createElement('div');
+        r.className = 'grid gap-1 items-center';
+        r.style.gridTemplateColumns = '90px 1fr 80px 46px 46px 46px 24px';
+        r.setAttribute('data-dl-row','');
+        r.innerHTML = `
+            <input type="date" value="${d.date||today}" class="text-xs border border-gray-200 rounded px-1.5 py-1"/>
+            <input type="text" value="${esc(d.location||'')}" class="text-xs border border-gray-200 rounded px-1.5 py-1" placeholder="Location/Room"/>
+            <select class="text-xs border border-gray-200 rounded px-1 py-1">
+                ${['Drywall','Wood','Subfloor','Concrete','Flooring','Insulation'].map(m=>`<option${d.material===m?' selected':''}>${m}</option>`).join('')}
+            </select>
+            <input type="number" value="${d.initial||''}" class="text-xs border border-gray-200 rounded px-1.5 py-1 text-center" placeholder="Init%"/>
+            <input type="number" value="${d.current||''}" class="text-xs border border-gray-200 rounded px-1.5 py-1 text-center" placeholder="Cur%"/>
+            <input type="number" value="${d.target||'15'}" class="text-xs border border-gray-200 rounded px-1.5 py-1 text-center" placeholder="Tgt%"/>
+            <button onclick="this.closest('[data-dl-row]').remove()" class="text-red-400 hover:text-red-600 font-bold text-sm leading-none">×</button>`;
+        $('est-drylog-rows').appendChild(r);
+    }
+
+    function _addEquipRow(d) {
+        d = d || {};
+        const today = new Date().toISOString().slice(0,10);
+        const r = document.createElement('div');
+        r.className = 'grid gap-1 items-center';
+        r.style.gridTemplateColumns = '1fr 1fr 88px 88px 24px';
+        r.setAttribute('data-eq-row','');
+        const types = ['Dehumidifier','Air Mover','Air Scrubber','Desiccant Dehumidifier','Heater','Deodorizer','Injection Drying','Other'];
+        r.innerHTML = `
+            <select class="text-xs border border-gray-200 rounded px-1.5 py-1">
+                ${types.map(t=>`<option${d.type===t?' selected':''}>${t}</option>`).join('')}
+            </select>
+            <input type="text" value="${esc(d.model||'')}" class="text-xs border border-gray-200 rounded px-1.5 py-1" placeholder="Make/Model"/>
+            <input type="date" value="${d.dateIn||today}" class="text-xs border border-gray-200 rounded px-1 py-1"/>
+            <input type="date" value="${d.dateOut||''}" class="text-xs border border-gray-200 rounded px-1 py-1"/>
+            <button onclick="this.closest('[data-eq-row]').remove()" class="text-red-400 hover:text-red-600 font-bold text-sm leading-none">×</button>`;
+        $('est-equip-rows').appendChild(r);
+    }
+
+    $('est-add-drylog-btn').addEventListener('click', () => _addDryLogRow());
+    $('est-add-equip-btn').addEventListener('click', () => _addEquipRow());
+
+    $('est-fetch-photos-btn').addEventListener('click', async () => {
+        const job = jobs.find(j => j.id === selectedJobId) || {};
+        if (!job.driveFolderPhotoId) { toast('No Photos folder linked to this job — create Drive folders first', true); return; }
+        if (!driveToken) { showDriveReconnect(true); return; }
+        const btn = $('est-fetch-photos-btn');
+        btn.textContent = 'Loading…'; btn.disabled = true;
+        $('est-photos-status').textContent = 'Fetching photos from Drive…';
+        $('est-photos-grid').innerHTML = '';
+        try {
+            const data = await driveRequest('GET', 'files', null, {
+                q: `'${job.driveFolderPhotoId}' in parents and trashed=false and mimeType contains 'image/'`,
+                fields: 'files(id,name,mimeType,thumbnailLink)',
+                orderBy: 'createdTime',
+                pageSize: '50',
+            });
+            const photos = data.files || [];
+            if (!photos.length) {
+                $('est-photos-status').textContent = 'No photos found in this job\'s Photos folder.';
+            } else {
+                $('est-photos-status').textContent = `${photos.length} photo(s) found — all selected by default.`;
+                photos.forEach(p => {
+                    const item = document.createElement('div');
+                    item.className = 'flex items-start gap-2 p-2 border border-gray-200 rounded-lg bg-gray-50';
+                    item.dataset.fileId = p.id;
+                    item.dataset.fileName = p.name;
+                    const thumb = p.thumbnailLink ? p.thumbnailLink.replace(/=s\d+/,'=s180') : '';
+                    item.innerHTML = `
+                        <input type="checkbox" checked class="mt-1 flex-shrink-0" data-photo-check/>
+                        ${thumb ? `<img src="${thumb}" class="w-16 h-12 object-cover rounded flex-shrink-0 bg-gray-200" onerror="this.style.display='none'"/>` : '<div class="w-16 h-12 bg-gray-200 rounded flex-shrink-0 flex items-center justify-center"><svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>'}
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs text-gray-600 truncate">${esc(p.name)}</div>
+                            <input type="text" placeholder="Caption (optional)" data-photo-caption
+                                class="mt-1 w-full text-xs border border-gray-200 rounded px-1.5 py-1"/>
+                        </div>`;
+                    $('est-photos-grid').appendChild(item);
+                });
+            }
+        } catch (e) {
+            $('est-photos-status').textContent = 'Error loading photos: ' + e.message;
+        } finally {
+            btn.textContent = 'Reload'; btn.disabled = false;
+        }
+    });
+
     $('est-generate-btn').addEventListener('click', async () => {
         const docType = $('est-doc-type').value;
-        const description = $('est-description').value.trim();
         const estimatorName = $('est-estimator').value.trim() || 'Tony Vannoy';
-        if (!description) { toast('Please enter a scope description first', true); return; }
         const job = jobs.find(j => j.id === selectedJobId) || {};
         const jobCtx = {
             clientName: job.clientName || '',
@@ -2366,8 +2531,79 @@ function initApp() {
             jobNumber: job.jobNumber || '',
             estimatorName,
         };
+
+        if (docType === 'dry_log') {
+            const rows = [...$('est-drylog-rows').querySelectorAll('[data-dl-row]')].map(r => {
+                const inp = r.querySelectorAll('input, select');
+                return { date: inp[0].value, location: inp[1].value, material: inp[2].value, initial: inp[3].value, current: inp[4].value, target: inp[5].value };
+            });
+            if (!rows.length) { toast('Add at least one reading row', true); return; }
+            const data = { docType: 'dry_log', rows, notes: $('est-drylog-notes').value.trim() };
+            _currentEst = { ...data, _job: jobCtx };
+            $('est-preview').innerHTML = _renderDryLogPreview(data, jobCtx);
+            $('est-form-view').classList.add('hidden');
+            $('est-result-view').classList.remove('hidden');
+            return;
+        }
+
+        if (docType === 'equipment_list') {
+            const rows = [...$('est-equip-rows').querySelectorAll('[data-eq-row]')].map(r => {
+                const inp = r.querySelectorAll('input, select');
+                return { type: inp[0].value, model: inp[1].value, dateIn: inp[2].value, dateOut: inp[3].value };
+            });
+            if (!rows.length) { toast('Add at least one equipment row', true); return; }
+            const data = { docType: 'equipment_list', rows, notes: $('est-equip-notes').value.trim() };
+            _currentEst = { ...data, _job: jobCtx };
+            $('est-preview').innerHTML = _renderEquipPreview(data, jobCtx);
+            $('est-form-view').classList.add('hidden');
+            $('est-result-view').classList.remove('hidden');
+            return;
+        }
+
+        if (docType === 'photo_report') {
+            const photoItems = [...$('est-photos-grid').querySelectorAll('[data-file-id]')]
+                .filter(el => el.querySelector('[data-photo-check]').checked);
+            if (!photoItems.length) { toast('Load photos from Drive and select at least one', true); return; }
+            if (!driveToken) { showDriveReconnect(true); return; }
+            $('est-form-view').classList.add('hidden');
+            $('est-loading-view').classList.remove('hidden');
+            $('est-loading-view').querySelector('p').textContent = `Fetching ${photoItems.length} photo(s) from Drive…`;
+            try {
+                const photos = [];
+                for (const item of photoItems) {
+                    const fileId = item.dataset.fileId;
+                    const fileName = item.dataset.fileName;
+                    const caption = (item.querySelector('[data-photo-caption]') || {}).value || '';
+                    try {
+                        const resp = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+                            headers: { 'Authorization': 'Bearer ' + driveToken }
+                        });
+                        if (!resp.ok) throw new Error(resp.status);
+                        const dataUrl = await _resizePhoto(await resp.blob());
+                        photos.push({ fileId, fileName, caption: caption.trim(), dataUrl });
+                    } catch (e) {
+                        photos.push({ fileId, fileName, caption: caption.trim(), dataUrl: null });
+                    }
+                }
+                const data = { docType: 'photo_report', photos, notes: $('est-photo-notes').value.trim() };
+                _currentEst = { ...data, _job: jobCtx };
+                $('est-preview').innerHTML = _renderPhotoPreview(data, jobCtx);
+                $('est-loading-view').classList.add('hidden');
+                $('est-result-view').classList.remove('hidden');
+            } catch (e) {
+                $('est-loading-view').classList.add('hidden');
+                $('est-form-view').classList.remove('hidden');
+                toast('Photo fetch failed: ' + e.message, true);
+            }
+            return;
+        }
+
+        // AI-generated types
+        const description = $('est-description').value.trim();
+        if (!description) { toast('Please enter a scope description first', true); return; }
         $('est-form-view').classList.add('hidden');
         $('est-loading-view').classList.remove('hidden');
+        $('est-loading-view').querySelector('p').textContent = 'Generating with AI — may take 15–30 seconds…';
         try {
             const resp = await fetch('/api/generate-estimate', {
                 method: 'POST',
@@ -2392,7 +2628,7 @@ function initApp() {
         const jobCtx = _currentEst._job || {};
         try {
             const pdf = generateEstimatePDF(_currentEst, jobCtx);
-            const labels = { remediation_quote:'Remediation-Quote', reconstruction_quote:'Reconstruction-Quote', remediation_report:'Remediation-Report' };
+            const labels = { remediation_quote:'Remediation-Quote', reconstruction_quote:'Reconstruction-Quote', remediation_report:'Remediation-Report', photo_report:'Photo-Report', dry_log:'Dry-Log', equipment_list:'Equipment-List' };
             const name = (jobCtx.clientName||'Client').replace(/[^a-z0-9]/gi,'_');
             pdf.save(name + '_' + (labels[_currentEst.docType]||'Document') + '.pdf');
         } catch (e) { toast('PDF error: ' + e.message, true); }
@@ -2409,7 +2645,7 @@ function initApp() {
             const jobCtx = _currentEst._job || {};
             const pdf = generateEstimatePDF(_currentEst, jobCtx);
             const blob = pdf.output('blob');
-            const labels = { remediation_quote:'Remediation-Quote', reconstruction_quote:'Reconstruction-Quote', remediation_report:'Remediation-Report' };
+            const labels = { remediation_quote:'Remediation-Quote', reconstruction_quote:'Reconstruction-Quote', remediation_report:'Remediation-Report', photo_report:'Photo-Report', dry_log:'Dry-Log', equipment_list:'Equipment-List' };
             const name = (jobCtx.clientName||'Client').replace(/[^a-z0-9]/gi,'_');
             const fname = name + '_' + (labels[_currentEst.docType]||'Document') + '.pdf';
             await uploadToDrive(job.driveFolderDocId, new File([blob], fname, { type:'application/pdf' }));
@@ -2593,6 +2829,138 @@ function initApp() {
             let warHtml = (est.warranty||[]).map(w => `<div style="margin-bottom:2px;">${e2(w)}</div>`).join('');
             h += sec('WARRANTY', warHtml);
         }
+        h += `</div>`;
+        return h;
+    }
+
+    async function _resizePhoto(blob) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => {
+                const MAX_W = 1200, MAX_H = 900;
+                let w = img.naturalWidth, h = img.naturalHeight;
+                if (w > MAX_W) { h = Math.round(h * MAX_W / w); w = MAX_W; }
+                if (h > MAX_H) { w = Math.round(w * MAX_H / h); h = MAX_H; }
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                URL.revokeObjectURL(url);
+                resolve(c.toDataURL('image/jpeg', 0.72));
+            };
+            img.onerror = reject;
+            img.src = url;
+        });
+    }
+
+    function _renderDryLogPreview(data, job) {
+        const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+        const e2 = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        let h = `<div style="font-family:Arial,sans-serif;color:#1a1a1a;font-size:11px;">`;
+        h += `<div style="background:#1B3A6B;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;margin-bottom:10px;">
+            <div style="font-size:14px;font-weight:700;">MOISTURE DRY LOG</div>
+            <div style="font-size:9px;opacity:0.75;">Restoration Group of Metro Detroit LLC · 6632 Telegraph Rd #116, Bloomfield Hills MI 48301 · 313-247-1064</div>
+        </div>`;
+        h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;margin-bottom:10px;">
+            <div><span style="color:#888;">Client:</span> <strong>${e2(job.clientName)}</strong></div>
+            <div><span style="color:#888;">Job #:</span> ${e2(job.jobNumber)}</div>
+            <div><span style="color:#888;">Address:</span> ${e2(job.address)}</div>
+            <div><span style="color:#888;">Date:</span> ${today}</div>
+        </div>`;
+        h += `<table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px;">
+            <thead><tr style="background:#1B3A6B;color:#fff;">
+                <th style="padding:4px 6px;text-align:left;">Date</th>
+                <th style="padding:4px 6px;text-align:left;">Location</th>
+                <th style="padding:4px 6px;text-align:left;">Material</th>
+                <th style="padding:4px 6px;text-align:center;">Initial %</th>
+                <th style="padding:4px 6px;text-align:center;">Current %</th>
+                <th style="padding:4px 6px;text-align:center;">Target %</th>
+                <th style="padding:4px 6px;text-align:center;">Status</th>
+            </tr></thead><tbody>`;
+        (data.rows||[]).forEach((r,i) => {
+            const isDry = parseFloat(r.current) <= parseFloat(r.target||15);
+            h += `<tr style="background:${i%2===0?'#f9f9f9':'#fff'};">
+                <td style="padding:3px 6px;">${e2(r.date)}</td>
+                <td style="padding:3px 6px;">${e2(r.location)}</td>
+                <td style="padding:3px 6px;">${e2(r.material)}</td>
+                <td style="padding:3px 6px;text-align:center;">${e2(r.initial)}%</td>
+                <td style="padding:3px 6px;text-align:center;">${e2(r.current)}%</td>
+                <td style="padding:3px 6px;text-align:center;">${e2(r.target||15)}%</td>
+                <td style="padding:3px 6px;text-align:center;color:${isDry?'#15803d':'#b45309'};font-weight:600;">${isDry?'Dry ✓':'Drying…'}</td>
+            </tr>`;
+        });
+        h += `</tbody></table>`;
+        if (data.notes) h += `<div style="font-size:10px;color:#444;margin-top:4px;border-top:1px solid #e5e7eb;padding-top:6px;">${e2(data.notes)}</div>`;
+        h += `</div>`;
+        return h;
+    }
+
+    function _renderEquipPreview(data, job) {
+        const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+        const e2 = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const daysBetween = (a,b) => { if (!a||!b) return '—'; const d=Math.round((new Date(b)-new Date(a))/(86400000))+1; return d>0?d+'d':'—'; };
+        let h = `<div style="font-family:Arial,sans-serif;color:#1a1a1a;font-size:11px;">`;
+        h += `<div style="background:#1B3A6B;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;margin-bottom:10px;">
+            <div style="font-size:14px;font-weight:700;">EQUIPMENT LIST</div>
+            <div style="font-size:9px;opacity:0.75;">Restoration Group of Metro Detroit LLC · 6632 Telegraph Rd #116, Bloomfield Hills MI 48301 · 313-247-1064</div>
+        </div>`;
+        h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;margin-bottom:10px;">
+            <div><span style="color:#888;">Client:</span> <strong>${e2(job.clientName)}</strong></div>
+            <div><span style="color:#888;">Job #:</span> ${e2(job.jobNumber)}</div>
+            <div><span style="color:#888;">Address:</span> ${e2(job.address)}</div>
+            <div><span style="color:#888;">Date:</span> ${today}</div>
+        </div>`;
+        h += `<table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px;">
+            <thead><tr style="background:#1B3A6B;color:#fff;">
+                <th style="padding:4px 6px;text-align:left;">Equipment Type</th>
+                <th style="padding:4px 6px;text-align:left;">Make / Model</th>
+                <th style="padding:4px 6px;text-align:center;">Date In</th>
+                <th style="padding:4px 6px;text-align:center;">Date Out</th>
+                <th style="padding:4px 6px;text-align:center;">Days</th>
+            </tr></thead><tbody>`;
+        (data.rows||[]).forEach((r,i) => {
+            h += `<tr style="background:${i%2===0?'#f9f9f9':'#fff'};">
+                <td style="padding:3px 6px;">${e2(r.type)}</td>
+                <td style="padding:3px 6px;">${e2(r.model)||'—'}</td>
+                <td style="padding:3px 6px;text-align:center;">${e2(r.dateIn)||'—'}</td>
+                <td style="padding:3px 6px;text-align:center;">${e2(r.dateOut)||'—'}</td>
+                <td style="padding:3px 6px;text-align:center;">${daysBetween(r.dateIn,r.dateOut)}</td>
+            </tr>`;
+        });
+        h += `</tbody></table>`;
+        if (data.notes) h += `<div style="font-size:10px;color:#444;margin-top:4px;border-top:1px solid #e5e7eb;padding-top:6px;">${e2(data.notes)}</div>`;
+        h += `</div>`;
+        return h;
+    }
+
+    function _renderPhotoPreview(data, job) {
+        const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+        const e2 = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        let h = `<div style="font-family:Arial,sans-serif;color:#1a1a1a;font-size:11px;">`;
+        h += `<div style="background:#1B3A6B;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;margin-bottom:10px;">
+            <div style="font-size:14px;font-weight:700;">PHOTO DOCUMENTATION REPORT</div>
+            <div style="font-size:9px;opacity:0.75;">Restoration Group of Metro Detroit LLC · 6632 Telegraph Rd #116, Bloomfield Hills MI 48301 · 313-247-1064</div>
+        </div>`;
+        h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;margin-bottom:10px;">
+            <div><span style="color:#888;">Client:</span> <strong>${e2(job.clientName)}</strong></div>
+            <div><span style="color:#888;">Job #:</span> ${e2(job.jobNumber)}</div>
+            <div><span style="color:#888;">Address:</span> ${e2(job.address)}</div>
+            <div><span style="color:#888;">Date:</span> ${today}</div>
+        </div>`;
+        const photos = data.photos||[];
+        h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">`;
+        photos.forEach(p => {
+            h += `<div style="border:1px solid #e5e7eb;border-radius:4px;overflow:hidden;">`;
+            if (p.dataUrl) {
+                h += `<img src="${p.dataUrl}" style="width:100%;height:140px;object-fit:cover;display:block;"/>`;
+            } else {
+                h += `<div style="width:100%;height:140px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:10px;">No Image</div>`;
+            }
+            h += `<div style="background:#1B3A6B;padding:3px 6px;font-size:9px;color:#fff;">${e2(p.caption||p.fileName)}</div>`;
+            h += `</div>`;
+        });
+        h += `</div>`;
+        if (data.notes) h += `<div style="font-size:10px;color:#444;margin-top:4px;border-top:1px solid #e5e7eb;padding-top:6px;">${e2(data.notes)}</div>`;
         h += `</div>`;
         return h;
     }
@@ -5340,7 +5708,186 @@ function generateEstimatePDF(est, job) {
     if (est.docType === 'remediation_quote')    return _genEstPDF_RemQ(est, job);
     if (est.docType === 'reconstruction_quote') return _genEstPDF_ReconQ(est, job);
     if (est.docType === 'remediation_report')   return _genEstPDF_MoldRpt(est, job);
+    if (est.docType === 'dry_log')              return _genEstPDF_DryLog(est, job);
+    if (est.docType === 'equipment_list')       return _genEstPDF_EquipList(est, job);
+    if (est.docType === 'photo_report')         return _genEstPDF_PhotoRpt(est, job);
     throw new Error('Unknown estimate docType: ' + est.docType);
+}
+
+function _genEstPDF_DryLog(data, job) {
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const pw = 612, ph = 792, ml = 50, mr = 50, tw = pw - ml - mr;
+    const { ctx, npi, header, infoGrid } = _mkEstH(doc, pw, ph, ml, mr, tw);
+    const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+    header('MOISTURE DRY LOG', today);
+    infoGrid([
+        ['Client', job.clientName||'', 'Job #', job.jobNumber||''],
+        ['Address', job.address||'', 'Technician', job.estimatorName||''],
+        ['Project Type', job.projectType||'', 'Date', today],
+    ]);
+    ctx.y += 8;
+
+    // Table header
+    const cols = [70, 130, 76, 48, 48, 48, 50];
+    const colX = []; let cx = ml; cols.forEach(w => { colX.push(cx); cx += w; });
+    const headers = ['Date', 'Location / Room', 'Material', 'Initial %', 'Current %', 'Target %', 'Status'];
+    npi(16);
+    doc.setFillColor(27, 58, 107);
+    doc.rect(ml, ctx.y, tw, 15, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(255,255,255);
+    headers.forEach((h,i) => doc.text(h, colX[i]+3, ctx.y+10));
+    ctx.y += 15;
+
+    (data.rows||[]).forEach((r,idx) => {
+        npi(14);
+        doc.setFillColor(idx%2===0 ? 249:255, idx%2===0 ? 249:255, idx%2===0 ? 249:255);
+        doc.rect(ml, ctx.y, tw, 14, 'F');
+        const isDry = parseFloat(r.current||0) <= parseFloat(r.target||15);
+        doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(30,30,30);
+        [r.date||'', r.location||'', r.material||'', (r.initial||'')+'%', (r.current||'')+'%', (r.target||15)+'%'].forEach((v,i) => {
+            doc.text(String(v), colX[i]+3, ctx.y+9.5);
+        });
+        doc.setFont('helvetica','bold');
+        doc.setTextColor(isDry ? 21 : 180, isDry ? 128 : 83, isDry ? 61 : 9);
+        doc.text(isDry ? 'Dry ✓' : 'Drying...', colX[6]+3, ctx.y+9.5);
+        ctx.y += 14;
+    });
+
+    if (data.notes) {
+        ctx.y += 8;
+        npi(30);
+        doc.setDrawColor(200,200,200); doc.line(ml, ctx.y, pw-mr, ctx.y); ctx.y += 8;
+        doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(80,80,80);
+        const lines = doc.splitTextToSize(data.notes, tw);
+        doc.text(lines, ml, ctx.y);
+        ctx.y += lines.length * 10;
+    }
+
+    // Footer sig block
+    ctx.y += 14; npi(60);
+    doc.setDrawColor(200,200,200); doc.line(ml, ctx.y, pw-mr, ctx.y); ctx.y += 10;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(70,70,70);
+    doc.text('Technician Signature:', ml, ctx.y);
+    doc.setDrawColor(140,140,140); doc.line(ml+120, ctx.y+2, ml+280, ctx.y+2);
+    doc.text('Date:', ml+300, ctx.y);
+    doc.line(ml+325, ctx.y+2, pw-mr, ctx.y+2);
+    return doc;
+}
+
+function _genEstPDF_EquipList(data, job) {
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const pw = 612, ph = 792, ml = 50, mr = 50, tw = pw - ml - mr;
+    const { ctx, npi, header, infoGrid } = _mkEstH(doc, pw, ph, ml, mr, tw);
+    const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+    header('EQUIPMENT LIST', today);
+    infoGrid([
+        ['Client', job.clientName||'', 'Job #', job.jobNumber||''],
+        ['Address', job.address||'', 'Technician', job.estimatorName||''],
+        ['Project Type', job.projectType||'', 'Date', today],
+    ]);
+    ctx.y += 8;
+
+    const cols = [150, 150, 90, 90, 32];
+    const colX = []; let cx = ml; cols.forEach(w => { colX.push(cx); cx += w; });
+    const headers = ['Equipment Type', 'Make / Model', 'Date In', 'Date Out', 'Days'];
+    npi(16);
+    doc.setFillColor(27, 58, 107);
+    doc.rect(ml, ctx.y, tw, 15, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(255,255,255);
+    headers.forEach((h,i) => doc.text(h, colX[i]+3, ctx.y+10));
+    ctx.y += 15;
+
+    (data.rows||[]).forEach((r,idx) => {
+        npi(14);
+        doc.setFillColor(idx%2===0 ? 249:255, idx%2===0 ? 249:255, idx%2===0 ? 249:255);
+        doc.rect(ml, ctx.y, tw, 14, 'F');
+        const days = (r.dateIn && r.dateOut) ? Math.round((new Date(r.dateOut)-new Date(r.dateIn))/86400000)+1 : null;
+        doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(30,30,30);
+        [r.type||'', r.model||'—', r.dateIn||'—', r.dateOut||'—', days?days+'d':'—'].forEach((v,i) => {
+            doc.text(String(v), colX[i]+3, ctx.y+9.5);
+        });
+        ctx.y += 14;
+    });
+
+    if (data.notes) {
+        ctx.y += 8; npi(30);
+        doc.setDrawColor(200,200,200); doc.line(ml, ctx.y, pw-mr, ctx.y); ctx.y += 8;
+        doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(80,80,80);
+        const lines = doc.splitTextToSize(data.notes, tw);
+        doc.text(lines, ml, ctx.y);
+        ctx.y += lines.length * 10;
+    }
+
+    ctx.y += 14; npi(60);
+    doc.setDrawColor(200,200,200); doc.line(ml, ctx.y, pw-mr, ctx.y); ctx.y += 10;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(70,70,70);
+    doc.text('Technician Signature:', ml, ctx.y);
+    doc.setDrawColor(140,140,140); doc.line(ml+120, ctx.y+2, ml+280, ctx.y+2);
+    doc.text('Date:', ml+300, ctx.y);
+    doc.line(ml+325, ctx.y+2, pw-mr, ctx.y+2);
+    return doc;
+}
+
+function _genEstPDF_PhotoRpt(data, job) {
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const pw = 612, ph = 792, ml = 50, mr = 50, tw = pw - ml - mr;
+    const { ctx, npi, header, infoGrid } = _mkEstH(doc, pw, ph, ml, mr, tw);
+    const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+    header('PHOTO DOCUMENTATION REPORT', today);
+    infoGrid([
+        ['Client', job.clientName||'', 'Job #', job.jobNumber||''],
+        ['Address', job.address||'', 'Technician', job.estimatorName||''],
+        ['Project Type', job.projectType||'', 'Date', today],
+    ]);
+    ctx.y += 10;
+
+    const photos = (data.photos||[]).filter(p => p.dataUrl);
+    const imgW = (tw - 10) / 2;
+    const imgH = Math.round(imgW * 0.65);
+    const capH = 16;
+    const rowH = imgH + capH + 10;
+
+    for (let i = 0; i < photos.length; i += 2) {
+        npi(rowH);
+        const left  = photos[i];
+        const right = photos[i + 1];
+        const y0 = ctx.y;
+
+        // Left photo
+        try { doc.addImage(left.dataUrl, 'JPEG', ml, y0, imgW, imgH); } catch(e) {}
+        doc.setFillColor(27,58,107);
+        doc.rect(ml, y0 + imgH, imgW, capH, 'F');
+        doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(255,255,255);
+        const lCap = doc.splitTextToSize(left.caption || left.fileName || '', imgW - 6);
+        doc.text(lCap[0]||'', ml + 3, y0 + imgH + 10.5);
+
+        // Right photo
+        if (right) {
+            const rx = ml + imgW + 10;
+            try { doc.addImage(right.dataUrl, 'JPEG', rx, y0, imgW, imgH); } catch(e) {}
+            doc.setFillColor(27,58,107);
+            doc.rect(rx, y0 + imgH, imgW, capH, 'F');
+            doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(255,255,255);
+            const rCap = doc.splitTextToSize(right.caption || right.fileName || '', imgW - 6);
+            doc.text(rCap[0]||'', rx + 3, y0 + imgH + 10.5);
+        }
+
+        ctx.y = y0 + rowH;
+    }
+
+    if (data.notes) {
+        ctx.y += 8; npi(30);
+        doc.setDrawColor(200,200,200); doc.line(ml, ctx.y, pw-mr, ctx.y); ctx.y += 8;
+        doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(80,80,80);
+        const lines = doc.splitTextToSize(data.notes, tw);
+        doc.text(lines, ml, ctx.y);
+        ctx.y += lines.length * 10;
+    }
+
+    return doc;
 }
 
 function _mkEstH(doc, pw, ph, ml, mr, tw) {
