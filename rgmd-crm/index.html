@@ -625,6 +625,20 @@
             <div id="field-log-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
         </div>
 
+        <!-- ─── AI Estimates & Reports ─────────────────────── -->
+        <div class="border-t border-gray-100 pt-4">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">AI Estimates &amp; Reports</p>
+            <button id="open-estimate-modal-btn"
+                class="w-full flex items-center justify-center gap-2 text-sm font-semibold text-white py-2.5 rounded-xl transition-opacity hover:opacity-90"
+                style="background:#1B3A6B;">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Generate Estimate or Report
+            </button>
+        </div>
+
         <!-- ─── Documents for Signature ──────────────────── -->
         <div class="border-t border-gray-100 pt-4">
             <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Documents for Signature</p>
@@ -1453,6 +1467,96 @@
     <div id="fullmap-container" class="w-full" style="height:calc(100vh - 54px);"></div>
 </div>
 
+<!-- ─── AI Estimate / Report Modal ───────────────────────── -->
+<div id="estimate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+    style="background:rgba(0,0,0,.55)">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col" style="max-height:92vh;">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style="background:#1B3A6B;">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-bold text-gray-900">AI Estimate &amp; Report Generator</h3>
+            </div>
+            <button id="estimate-modal-close" class="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <!-- Form view -->
+        <div id="est-form-view" class="px-6 py-5 space-y-4 overflow-y-auto">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Document Type</label>
+                    <select id="est-doc-type" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="remediation_quote">Remediation Quote</option>
+                        <option value="reconstruction_quote">Reconstruction Quote</option>
+                        <option value="remediation_report">Mold Remediation Report</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Estimator / Tech Name</label>
+                    <input id="est-estimator" type="text" value="Tony Vannoy"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                </div>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Scope Description / Notes</label>
+                <textarea id="est-description" rows="9"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                    placeholder="Describe the work: areas affected, findings, materials, pricing targets, air testing results, timeline...&#10;&#10;Example: Basement mold — heavy growth on rim joists and subfloor across ~400 SF. HEPA vac + antimicrobial. Expect 1–2 days. Target $3,500–4,500. No drywall affected."></textarea>
+            </div>
+            <button id="est-generate-btn"
+                class="w-full text-white text-sm font-semibold py-3 rounded-xl transition-opacity hover:opacity-90 flex items-center justify-center gap-2"
+                style="background:#1B3A6B;">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Generate with AI
+            </button>
+        </div>
+        <!-- Loading view -->
+        <div id="est-loading-view" class="hidden px-6 py-14 flex flex-col items-center gap-4">
+            <div class="w-12 h-12 border-4 border-blue-100 rounded-full animate-spin" style="border-top-color:#1B3A6B;"></div>
+            <p class="text-sm font-medium text-gray-500">Generating with AI — may take 15–30 seconds…</p>
+        </div>
+        <!-- Result view -->
+        <div id="est-result-view" class="hidden flex flex-col overflow-hidden" style="min-height:0;">
+            <div id="est-preview" class="flex-1 overflow-y-auto px-6 py-4" style="font-size:11px;line-height:1.5;"></div>
+            <div class="flex items-center gap-2 px-6 py-4 border-t border-gray-100 flex-shrink-0 flex-wrap">
+                <button id="est-back-btn"
+                    class="text-xs font-semibold text-gray-600 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">← Edit</button>
+                <button id="est-pdf-btn"
+                    class="text-xs font-semibold text-white px-4 py-2 rounded-lg flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                    style="background:#1B3A6B;">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Download PDF
+                </button>
+                <button id="est-drive-btn"
+                    class="text-xs font-semibold text-gray-700 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                    </svg>
+                    Save to Drive
+                </button>
+                <button id="est-email-btn"
+                    class="text-xs font-semibold text-gray-700 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    Email
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div id="config-banner" class="hidden fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-6">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8">
         <div class="flex items-center gap-3 mb-5">
@@ -2231,6 +2335,267 @@ function initApp() {
     $('leads-btn').addEventListener('click', () => $('leads-modal').classList.remove('hidden'));
     $('leads-modal-close').addEventListener('click', () => $('leads-modal').classList.add('hidden'));
     $('leads-modal').addEventListener('click', e => { if (e.target === $('leads-modal')) $('leads-modal').classList.add('hidden'); });
+
+    // ── AI Estimate Generator ─────────────────────────────────
+    let _currentEst = null;
+
+    $('open-estimate-modal-btn').addEventListener('click', () => {
+        $('est-form-view').classList.remove('hidden');
+        $('est-loading-view').classList.add('hidden');
+        $('est-result-view').classList.add('hidden');
+        $('estimate-modal').classList.remove('hidden');
+    });
+    $('estimate-modal-close').addEventListener('click', () => $('estimate-modal').classList.add('hidden'));
+    $('estimate-modal').addEventListener('click', e => { if (e.target === $('estimate-modal')) $('estimate-modal').classList.add('hidden'); });
+    $('est-back-btn').addEventListener('click', () => {
+        $('est-result-view').classList.add('hidden');
+        $('est-form-view').classList.remove('hidden');
+    });
+
+    $('est-generate-btn').addEventListener('click', async () => {
+        const docType = $('est-doc-type').value;
+        const description = $('est-description').value.trim();
+        const estimatorName = $('est-estimator').value.trim() || 'Tony Vannoy';
+        if (!description) { toast('Please enter a scope description first', true); return; }
+        const job = jobs.find(j => j.id === selectedJobId) || {};
+        const jobCtx = {
+            clientName: job.clientName || '',
+            address: job.address || '',
+            projectType: job.projectType || '',
+            insCarrier: job.insCarrier || '',
+            jobNumber: job.jobNumber || '',
+            estimatorName,
+        };
+        $('est-form-view').classList.add('hidden');
+        $('est-loading-view').classList.remove('hidden');
+        try {
+            const resp = await fetch('/api/generate-estimate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ docType, job: jobCtx, description, estimatorName }),
+            });
+            const data = await resp.json();
+            if (!resp.ok || data.error) throw new Error(data.error || 'Generation failed');
+            _currentEst = { ...data.estimate, _job: jobCtx };
+            $('est-preview').innerHTML = _renderEstPreview(_currentEst, jobCtx);
+            $('est-loading-view').classList.add('hidden');
+            $('est-result-view').classList.remove('hidden');
+        } catch (err) {
+            $('est-loading-view').classList.add('hidden');
+            $('est-form-view').classList.remove('hidden');
+            toast('AI generation failed: ' + err.message, true);
+        }
+    });
+
+    $('est-pdf-btn').addEventListener('click', () => {
+        if (!_currentEst) return;
+        const jobCtx = _currentEst._job || {};
+        try {
+            const pdf = generateEstimatePDF(_currentEst, jobCtx);
+            const labels = { remediation_quote:'Remediation-Quote', reconstruction_quote:'Reconstruction-Quote', remediation_report:'Remediation-Report' };
+            const name = (jobCtx.clientName||'Client').replace(/[^a-z0-9]/gi,'_');
+            pdf.save(name + '_' + (labels[_currentEst.docType]||'Document') + '.pdf');
+        } catch (e) { toast('PDF error: ' + e.message, true); }
+    });
+
+    $('est-drive-btn').addEventListener('click', async () => {
+        if (!_currentEst) return;
+        const job = jobs.find(j => j.id === selectedJobId) || {};
+        if (!job.driveFolderDocId) { toast('Drive Documents folder not set up for this job', true); return; }
+        if (!driveToken) { showDriveReconnect(true); return; }
+        const btn = $('est-drive-btn');
+        const origHTML = btn.innerHTML; btn.textContent = '…'; btn.disabled = true;
+        try {
+            const jobCtx = _currentEst._job || {};
+            const pdf = generateEstimatePDF(_currentEst, jobCtx);
+            const blob = pdf.output('blob');
+            const labels = { remediation_quote:'Remediation-Quote', reconstruction_quote:'Reconstruction-Quote', remediation_report:'Remediation-Report' };
+            const name = (jobCtx.clientName||'Client').replace(/[^a-z0-9]/gi,'_');
+            const fname = name + '_' + (labels[_currentEst.docType]||'Document') + '.pdf';
+            await uploadToDrive(job.driveFolderDocId, new File([blob], fname, { type:'application/pdf' }));
+            toast('Saved to Drive Documents folder');
+            refreshFileList(job.driveFolderDocId, 'drive-docs-list');
+        } catch (e) {
+            toast('Drive upload failed: ' + e.message, true);
+        } finally { btn.innerHTML = origHTML; btn.disabled = false; }
+    });
+
+    $('est-email-btn').addEventListener('click', () => {
+        const job = jobs.find(j => j.id === selectedJobId) || {};
+        const labels = { remediation_quote:'Remediation Quote', reconstruction_quote:'Reconstruction Quote', remediation_report:'Mold Remediation Report' };
+        const docLabel = labels[_currentEst?.docType] || 'Document';
+        const subject = encodeURIComponent(`${docLabel} — ${job.address||'Your Property'}`);
+        const body = encodeURIComponent(`Please find attached your ${docLabel.toLowerCase()} from Restoration Group of Metro Detroit LLC.\n\nPlease don't hesitate to reach out with any questions.\n\nBest regards,\nRestoration Group of Metro Detroit\n313-247-1064`);
+        window.open(`mailto:${job.email||''}?subject=${subject}&body=${body}`);
+    });
+
+    function _renderEstPreview(est, job) {
+        const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+        const e2 = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const fmtC = n => '$' + Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+        const docLabels = { remediation_quote:'Remediation Quote', reconstruction_quote:'Project Estimate Summary', remediation_report:'Mold Remediation Report' };
+        let h = `<div style="font-family:Arial,sans-serif;color:#1a1a1a;font-size:11px;">`;
+        h += `<div style="background:#1B3A6B;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;margin-bottom:10px;overflow:hidden;">
+            <div style="float:right;font-weight:700;font-size:13px;">${e2(docLabels[est.docType]||'Document')}</div>
+            <div style="font-weight:700;font-size:13px;">Restoration Group of Metro Detroit LLC</div>
+            <div style="font-size:9px;opacity:.8;margin-top:2px;">Licensed &amp; Insured · License #262400688 · 313-247-1064</div>
+        </div>`;
+        h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;background:#f8f9fa;padding:7px 10px;border-radius:4px;margin-bottom:10px;font-size:10px;">
+            <div><span style="color:#888;font-weight:700;font-size:9px;">CLIENT </span>${e2(job.clientName||'—')}</div>
+            <div><span style="color:#888;font-weight:700;font-size:9px;">DATE </span>${e2(today)}</div>
+            <div><span style="color:#888;font-weight:700;font-size:9px;">PROPERTY </span>${e2(job.address||'—')}</div>
+            <div><span style="color:#888;font-weight:700;font-size:9px;">INSURANCE </span>${e2(job.insCarrier||'—')}</div>
+        </div>`;
+
+        if (est.docType === 'remediation_quote') {
+            if (est.intro) h += `<p style="margin-bottom:10px;">${e2(est.intro)}</p>`;
+            (est.lineItems||[]).forEach((item,i) => {
+                h += `<div style="margin-bottom:8px;">
+                    <div style="background:#1B3A6B;color:#fff;padding:5px 10px;border-radius:3px;display:flex;justify-content:space-between;font-weight:700;">`
+                    + `<span>${i+1}. ${e2(item.name)}</span><span>${fmtC(item.price)}</span></div>`;
+                if (item.timeline) h += `<div style="font-size:9px;color:#666;font-style:italic;padding:2px 10px;">Timeline: ${e2(item.timeline)}</div>`;
+                (item.sections||[]).forEach(sec => {
+                    h += `<div style="padding:3px 10px;"><div style="font-weight:700;color:#1B3A6B;font-size:10px;">${e2(sec.heading)}</div>
+                        <ul style="margin:1px 0 1px 14px;padding:0;">`;
+                    (sec.bullets||[]).forEach(b => { h += `<li>${e2(b)}</li>`; });
+                    h += `</ul></div>`;
+                });
+                h += `</div>`;
+            });
+            if (est.total) h += `<div style="background:#f97316;color:#fff;padding:7px 10px;border-radius:3px;display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:8px;">
+                <span>TOTAL PROJECT INVESTMENT</span><span>${fmtC(est.total)}</span></div>`;
+            if ((est.optionalItems||[]).length) {
+                h += `<div style="margin-bottom:8px;"><div style="font-weight:700;font-size:10px;color:#666;margin-bottom:3px;">OPTIONAL ADD-ONS</div>`;
+                est.optionalItems.forEach(x => { h += `<div style="border:1px solid #fed7aa;background:#fff7ed;padding:4px 8px;border-radius:3px;margin-bottom:3px;display:flex;justify-content:space-between;">
+                    <span style="font-weight:600;color:#c2410c;">${e2(x.name)}</span><span style="font-weight:700;color:#c2410c;">${fmtC(x.price)}</span></div>`; });
+                h += `</div>`;
+            }
+            if ((est.recommendations||[]).length) {
+                h += `<div style="border:1px solid #bfdbfe;background:#eff6ff;padding:8px;border-radius:4px;margin-bottom:8px;">
+                    <div style="font-weight:700;font-size:10px;color:#1B3A6B;margin-bottom:4px;">RECOMMENDATIONS</div>`;
+                est.recommendations.forEach(r => {
+                    h += `<div style="font-weight:600;font-size:10px;color:#1e40af;margin-bottom:2px;">${e2(r.title)}</div>
+                        <ul style="margin:0 0 4px 14px;padding:0;">`;
+                    (r.bullets||[]).forEach(b => { h += `<li>${e2(b)}</li>`; });
+                    h += `</ul>`;
+                });
+                h += `</div>`;
+            }
+            h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:7px;border-radius:4px;">
+                    <div style="font-weight:700;font-size:10px;color:#1B3A6B;margin-bottom:3px;">PAYMENT SCHEDULE</div>
+                    <div>Deposit (${est.depositPct||60}%): <strong>${fmtC(est.depositAmt)}</strong></div>
+                    <div>Balance (${est.balancePct||40}%): <strong>${fmtC(est.balanceAmt)}</strong></div>
+                    ${(est.paymentNotes||[]).map(n=>`<div style="color:#666;font-size:9px;margin-top:2px;">${e2(n)}</div>`).join('')}
+                </div>
+                <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:7px;border-radius:4px;">
+                    <div style="font-weight:700;font-size:10px;color:#15803d;margin-bottom:3px;">WARRANTY</div>
+                    ${(est.warranty||[]).map(w=>`<div style="color:#166534;font-size:10px;">${e2(w)}</div>`).join('')}
+                </div>
+            </div>`;
+            if ((est.exclusions||[]).length) {
+                h += `<div style="margin-bottom:8px;"><div style="font-weight:700;font-size:10px;color:#666;margin-bottom:3px;">EXCLUSIONS &amp; CONDITIONS</div>
+                    <ul style="margin:0 0 0 14px;padding:0;">`;
+                est.exclusions.forEach(x => { h += `<li>${e2(x)}</li>`; });
+                h += `</ul></div>`;
+            }
+            if ((est.faq||[]).length) {
+                h += `<div><div style="font-weight:700;font-size:10px;color:#1B3A6B;margin-bottom:5px;">FAQ</div>`;
+                est.faq.forEach(f => { h += `<div style="margin-bottom:5px;">
+                    <div style="font-weight:700;color:#1B3A6B;">${e2(f.q)}</div>
+                    <div style="color:#444;">${e2(f.a)}</div></div>`; });
+                h += `</div>`;
+            }
+        } else if (est.docType === 'reconstruction_quote') {
+            if (est.subtitle) h += `<p style="font-weight:600;color:#f97316;margin-bottom:8px;font-size:12px;">${e2(est.subtitle)}</p>`;
+            (est.phases||[]).forEach(ph => {
+                h += `<div style="margin-bottom:10px;">
+                    <div style="background:#1B3A6B;color:#fff;padding:5px 10px;border-radius:3px;display:flex;justify-content:space-between;font-weight:700;">
+                        <span>${e2(ph.name)}</span><span>Phase: ${fmtC(ph.total)}</span></div>`;
+                if (ph.timeline) h += `<div style="font-size:9px;color:#666;font-style:italic;padding:2px 10px;">Timeline: ${e2(ph.timeline)}</div>`;
+                if (ph.description) h += `<div style="padding:2px 10px;color:#555;">${e2(ph.description)}</div>`;
+                (ph.sections||[]).forEach(sec => {
+                    h += `<div style="padding:3px 10px;"><div style="font-weight:700;color:#1B3A6B;font-size:10px;">${e2(sec.heading)}</div>
+                        <ul style="margin:1px 0 1px 14px;padding:0;">`;
+                    (sec.bullets||[]).forEach(b => { h += `<li>${e2(b)}</li>`; });
+                    h += `</ul></div>`;
+                });
+                h += `</div>`;
+            });
+            if (est.total) h += `<div style="background:#f97316;color:#fff;padding:7px 10px;border-radius:3px;display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:8px;">
+                <span>TOTAL PROJECT INVESTMENT</span><span>${fmtC(est.total)}</span></div>`;
+            h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:7px;border-radius:4px;">
+                    <div style="font-weight:700;font-size:10px;color:#1B3A6B;margin-bottom:3px;">PAYMENT SCHEDULE</div>
+                    ${(est.paymentNotes||[]).map(n=>`<div style="color:#374151;font-size:10px;margin-bottom:2px;">${e2(n)}</div>`).join('')}
+                </div>
+                <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:7px;border-radius:4px;">
+                    <div style="font-weight:700;font-size:10px;color:#15803d;margin-bottom:3px;">WARRANTY</div>
+                    ${(est.warranty||[]).map(w=>`<div style="color:#166534;font-size:10px;">${e2(w)}</div>`).join('')}
+                </div>
+            </div>`;
+            if ((est.notes||[]).length) {
+                h += `<div><div style="font-weight:700;font-size:10px;color:#666;margin-bottom:3px;">NOTES &amp; CONDITIONS</div>
+                    <ul style="margin:0 0 0 14px;padding:0;">`;
+                est.notes.forEach(n => { h += `<li>${e2(n)}</li>`; });
+                h += `</ul></div>`;
+            }
+        } else if (est.docType === 'remediation_report') {
+            if (est.service) h += `<div style="font-weight:700;color:#1B3A6B;font-size:12px;margin-bottom:8px;">${e2(est.service)}</div>`;
+            let sn = 1;
+            const sec = (title, body) => `<div style="background:#1B3A6B;color:#fff;padding:5px 10px;border-radius:3px;font-weight:700;margin-bottom:4px;">${sn++}. ${e2(title)}</div>${body}<div style="margin-bottom:8px;"></div>`;
+            h += sec('SUMMARY', `<p style="margin:5px 0;">${e2(est.summary)}</p>`);
+            let findingsHtml = `<ul style="margin:4px 0 4px 14px;padding:0;">`;
+            (est.findings||[]).forEach(f => { findingsHtml += `<li style="margin-bottom:2px;">${e2(f)}</li>`; });
+            findingsHtml += `</ul>`;
+            h += sec('FINDINGS', findingsHtml);
+            let wpHtml = '';
+            (est.workPerformed||[]).forEach(s => {
+                wpHtml += `<div style="font-weight:700;color:#1B3A6B;font-size:10px;margin:4px 0 2px;">${e2(s.heading)}</div><ul style="margin:0 0 4px 14px;padding:0;">`;
+                (s.bullets||[]).forEach(b => { wpHtml += `<li>${e2(b)}</li>`; });
+                wpHtml += `</ul>`;
+            });
+            h += sec('WORK PERFORMED', wpHtml);
+            if (est.airTesting) {
+                let atHtml = '';
+                if (est.airTesting.description) atHtml += `<p style="margin-bottom:5px;">${e2(est.airTesting.description)}</p>`;
+                atHtml += `<table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:5px;">
+                    <tr style="background:#1B3A6B;color:#fff;">
+                        <th style="padding:4px 6px;text-align:left;">Spore Type</th>
+                        <th style="padding:4px 6px;text-align:center;">Outdoor</th>
+                        <th style="padding:4px 6px;text-align:center;">Pre-Treatment</th>
+                        <th style="padding:4px 6px;text-align:center;">Post-Treatment</th>
+                    </tr>`;
+                (est.airTesting.rows||[]).forEach((r,i) => {
+                    atHtml += `<tr style="background:${i%2?'#f8f9fa':'#fff'};">
+                        <td style="padding:3px 6px;">${e2(r.sporeType)}</td>
+                        <td style="padding:3px 6px;text-align:center;">${e2(r.outdoor)}</td>
+                        <td style="padding:3px 6px;text-align:center;">${e2(r.preTreat)}</td>
+                        <td style="padding:3px 6px;text-align:center;">${e2(r.postTreat)}</td>
+                    </tr>`;
+                });
+                if (est.airTesting.totals) atHtml += `<tr style="background:#e2e8f0;font-weight:700;">
+                    <td style="padding:3px 6px;">TOTAL</td>
+                    <td style="padding:3px 6px;text-align:center;">${e2(est.airTesting.totals.outdoor)}</td>
+                    <td style="padding:3px 6px;text-align:center;">${e2(est.airTesting.totals.preTreat)}</td>
+                    <td style="padding:3px 6px;text-align:center;">${e2(est.airTesting.totals.postTreat)}</td>
+                </tr>`;
+                atHtml += `</table>`;
+                if (est.airTesting.footnote) atHtml += `<div style="font-size:9px;color:#666;margin-bottom:4px;">${e2(est.airTesting.footnote)}</div>`;
+                (est.airTesting.interpretation||[]).forEach(x => { atHtml += `<div style="margin-bottom:3px;">${e2(x)}</div>`; });
+                h += sec('AIR QUALITY TESTING RESULTS', atHtml);
+            }
+            let mtHtml = '';
+            (est.moldTypes||[]).forEach(m => {
+                mtHtml += `<div style="margin-bottom:5px;"><div style="font-weight:700;color:#1B3A6B;font-size:10px;">${e2(m.name)}</div><div style="color:#444;">${e2(m.description)}</div></div>`;
+            });
+            h += sec('MOLD TYPES IDENTIFIED', mtHtml);
+            let warHtml = (est.warranty||[]).map(w => `<div style="margin-bottom:2px;">${e2(w)}</div>`).join('');
+            h += sec('WARRANTY', warHtml);
+        }
+        h += `</div>`;
+        return h;
+    }
 
     // ── Network ────────────────────────────────────────────────
     function startContactsListener() {
@@ -4969,6 +5334,418 @@ function _generateMoldWAPDF(d) {
 }
 
 // ────────────────────────────────────────────────────────────
+// ─── AI Estimate PDF Generators ──────────────────────────────
+
+function generateEstimatePDF(est, job) {
+    if (est.docType === 'remediation_quote')    return _genEstPDF_RemQ(est, job);
+    if (est.docType === 'reconstruction_quote') return _genEstPDF_ReconQ(est, job);
+    if (est.docType === 'remediation_report')   return _genEstPDF_MoldRpt(est, job);
+    throw new Error('Unknown estimate docType: ' + est.docType);
+}
+
+function _mkEstH(doc, pw, ph, ml, mr, tw) {
+    const ctx = { y: 0 };
+    const npi = h => { if (ctx.y + h > ph - 45) { doc.addPage(); ctx.y = 50; } };
+
+    function header(title, dateStr) {
+        doc.setFillColor(27, 58, 107);
+        doc.rect(0, 0, pw, 68, 'F');
+        if (_logoDataURL) doc.addImage(_logoDataURL, 'PNG', ml, 10, 44, 44);
+        const hx = _logoDataURL ? ml + 52 : ml;
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+        doc.text('Restoration Group of Metro Detroit LLC', hx, 26);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+        doc.text('Licensed & Insured  ·  License #262400688  ·  313-247-1064', hx, 40);
+        doc.text('6632 Telegraph Rd. #116, Bloomfield Hills, MI 48301', hx, 52);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+        const tw2 = doc.getTextWidth(title);
+        doc.text(title, pw - mr - tw2, 26);
+        if (dateStr) {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+            const dw = doc.getTextWidth(dateStr);
+            doc.text(dateStr, pw - mr - dw, 40);
+        }
+        doc.setTextColor(30, 30, 30);
+        ctx.y = 80;
+    }
+
+    function infoGrid(rows) {
+        const colW = (tw - 14) / 2, c2x = ml + colW + 14, ROW_H = 16;
+        rows.forEach(([lL, lV, rL, rV], i) => {
+            if (i > 0) { doc.setDrawColor(220, 220, 220); doc.line(ml, ctx.y - ROW_H + 5, pw - mr, ctx.y - ROW_H + 5); }
+            if (lL) {
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(115, 115, 115);
+                doc.text(lL + ':', ml, ctx.y);
+                const lw = doc.getTextWidth(lL + ': ');
+                doc.setFont('helvetica', 'normal'); doc.setTextColor(20, 20, 20);
+                doc.text((doc.splitTextToSize(String(lV||'—'), colW - lw)[0])||'', ml + lw, ctx.y);
+            }
+            if (rL) {
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(115, 115, 115);
+                doc.text(rL + ':', c2x, ctx.y);
+                const rw = doc.getTextWidth(rL + ': ');
+                doc.setFont('helvetica', 'normal'); doc.setTextColor(20, 20, 20);
+                doc.text((doc.splitTextToSize(String(rV||'—'), colW - rw)[0])||'', c2x + rw, ctx.y);
+            }
+            ctx.y += ROW_H;
+        });
+        ctx.y += 4;
+        doc.setDrawColor(185, 185, 185); doc.line(ml, ctx.y, pw - mr, ctx.y); ctx.y += 10;
+    }
+
+    function para(text, fs, clr) {
+        fs = fs || 8.5; clr = clr || [40, 40, 40];
+        if (!text) return;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(fs); doc.setTextColor(...clr);
+        const lines = doc.splitTextToSize(String(text), tw);
+        const lh = fs * 1.35;
+        for (let i = 0; i < lines.length; ) {
+            const batch = lines.slice(i, i + Math.max(1, Math.floor((ph - 50 - ctx.y) / lh)));
+            npi(batch.length * lh);
+            doc.text(batch, ml, ctx.y); ctx.y += batch.length * lh; i += batch.length;
+        }
+        ctx.y += 4;
+    }
+
+    function bar(leftText, rightText, fillRGB, textRGB) {
+        textRGB = textRGB || [255, 255, 255];
+        npi(22);
+        doc.setFillColor(...fillRGB); doc.rect(ml, ctx.y, tw, 19, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...textRGB);
+        doc.text(String(leftText), ml + 6, ctx.y + 13);
+        if (rightText) { const rw = doc.getTextWidth(String(rightText)); doc.text(String(rightText), ml + tw - rw - 6, ctx.y + 13); }
+        ctx.y += 23;
+    }
+
+    function subHead(text, clr) {
+        clr = clr || [27, 58, 107];
+        npi(16);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...clr);
+        doc.text(String(text), ml + 6, ctx.y); ctx.y += 13;
+    }
+
+    function bullet(text) {
+        const indX = ml + 12, tw2 = tw - 18;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(50, 50, 50);
+        const lines = doc.splitTextToSize(String(text), tw2);
+        npi(lines.length * 10 + 2);
+        doc.text('•', indX, ctx.y);
+        doc.text(lines, indX + 7, ctx.y);
+        ctx.y += lines.length * 10;
+    }
+
+    function divider() {
+        doc.setDrawColor(210, 210, 210); doc.line(ml, ctx.y, pw - mr, ctx.y); ctx.y += 10;
+    }
+
+    const fmt = n => '$' + Number(n||0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+    return { ctx, npi, header, infoGrid, para, bar, subHead, bullet, divider, fmt };
+}
+
+function _genEstPDF_RemQ(est, job) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const pw = 612, ph = 792, ml = 50, mr = 50, tw = pw - ml - mr;
+    const { ctx, npi, header, infoGrid, para, bar, subHead, bullet, divider, fmt } = _mkEstH(doc, pw, ph, ml, mr, tw);
+    const today = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
+
+    header('Remediation Quote', today);
+    infoGrid([
+        ['Client',       job.clientName||'—',     'Date',       today],
+        ['Property',     job.address||'—',         'Estimator',  job.estimatorName||'Tony Vannoy'],
+        ['Insurance',    job.insCarrier||'—',      'Job #',      job.jobNumber||'—'],
+        ['Project Type', job.projectType||'Mold Remediation', 'Quote Valid', '30 days'],
+    ]);
+
+    if (est.intro) para(est.intro);
+
+    (est.lineItems||[]).forEach((item, i) => {
+        bar(`${i+1}.  ${item.name}`, fmt(item.price), [27,58,107]);
+        if (item.timeline) {
+            doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(100,100,100);
+            doc.text('Timeline: ' + item.timeline, ml + 6, ctx.y); ctx.y += 12;
+        }
+        (item.sections||[]).forEach(sec => {
+            subHead(sec.heading);
+            (sec.bullets||[]).forEach(b => bullet(b));
+            ctx.y += 3;
+        });
+        ctx.y += 4;
+    });
+
+    bar('TOTAL PROJECT INVESTMENT', fmt(est.total), [249,115,22]);
+    ctx.y += 8;
+
+    (est.optionalItems||[]).forEach(x => {
+        bar('Optional:  ' + x.name, fmt(x.price), [255,237,213], [154,52,18]);
+        if (x.description) para(x.description, 7.5, [100,100,100]);
+    });
+
+    // Page 2
+    doc.addPage(); ctx.y = 50;
+
+    if ((est.recommendations||[]).length) {
+        npi(20);
+        doc.setDrawColor(249,115,22); doc.setFillColor(255,247,237); doc.rect(ml, ctx.y, tw, 15, 'FD');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(154,52,18);
+        doc.text('RECOMMENDATIONS', ml + 6, ctx.y + 10.5); ctx.y += 19;
+        est.recommendations.forEach(r => {
+            subHead(r.title, [154,52,18]);
+            (r.bullets||[]).forEach(b => bullet(b));
+            ctx.y += 3;
+        });
+        ctx.y += 6;
+    }
+    divider();
+
+    // 2-col: Payment | Warranty
+    const colW = (tw - 10) / 2;
+    const startY = ctx.y;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(27,58,107);
+    doc.text('PAYMENT SCHEDULE', ml, ctx.y); ctx.y += 14;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(40,40,40);
+    doc.text('Deposit (' + (est.depositPct||60) + '%):   ' + fmt(est.depositAmt) + '   — Due at signing', ml, ctx.y); ctx.y += 12;
+    doc.text('Balance (' + (est.balancePct||40) + '%):   ' + fmt(est.balanceAmt) + '   — Due on completion', ml, ctx.y); ctx.y += 12;
+    (est.paymentNotes||[]).forEach(n => {
+        doc.setFontSize(7.5); doc.setTextColor(100,100,100);
+        const ls = doc.splitTextToSize(String(n), colW - 4);
+        doc.text(ls, ml, ctx.y); ctx.y += ls.length * 10;
+    });
+    const lY = ctx.y;
+
+    ctx.y = startY;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(27,58,107);
+    doc.text('WARRANTY', ml + colW + 10, ctx.y); ctx.y += 14;
+    (est.warranty||[]).forEach(w => {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(40,40,40);
+        const ls = doc.splitTextToSize(String(w), colW - 4);
+        npi(ls.length * 11);
+        doc.text(ls, ml + colW + 10, ctx.y); ctx.y += ls.length * 11;
+    });
+    ctx.y = Math.max(lY, ctx.y) + 8;
+    divider();
+
+    if ((est.exclusions||[]).length) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(27,58,107);
+        doc.text('EXCLUSIONS & CONDITIONS', ml, ctx.y); ctx.y += 13;
+        est.exclusions.forEach(x => bullet(x));
+        ctx.y += 8;
+    }
+    divider();
+
+    if ((est.faq||[]).length) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(27,58,107);
+        doc.text('FREQUENTLY ASKED QUESTIONS', ml, ctx.y); ctx.y += 14;
+        est.faq.forEach(f => {
+            npi(28);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(27,58,107);
+            const qLines = doc.splitTextToSize(String(f.q), tw);
+            doc.text(qLines, ml, ctx.y); ctx.y += qLines.length * 11;
+            para(f.a, 8, [60,60,60]);
+            ctx.y += 2;
+        });
+    }
+    return doc;
+}
+
+function _genEstPDF_ReconQ(est, job) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const pw = 612, ph = 792, ml = 50, mr = 50, tw = pw - ml - mr;
+    const { ctx, npi, header, infoGrid, para, bar, subHead, bullet, divider, fmt } = _mkEstH(doc, pw, ph, ml, mr, tw);
+    const today = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
+
+    header('Project Estimate Summary', today);
+    infoGrid([
+        ['Client',    job.clientName||'—',  'Date',      today],
+        ['Property',  job.address||'—',     'Estimator', job.estimatorName||'Tony Vannoy'],
+        ['Insurance', job.insCarrier||'—',  'Job #',     job.jobNumber||'—'],
+        ['Project',   job.projectType||'Reconstruction', 'Quote Valid', '30 days'],
+    ]);
+
+    if (est.subtitle) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(249,115,22);
+        doc.text(String(est.subtitle), ml, ctx.y); ctx.y += 16;
+    }
+
+    (est.phases||[]).forEach(ph => {
+        bar(String(ph.name), 'Phase Total: ' + fmt(ph.total), [27,58,107]);
+        if (ph.timeline) {
+            doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(100,100,100);
+            doc.text('Timeline: ' + ph.timeline, ml + 6, ctx.y); ctx.y += 12;
+        }
+        if (ph.description) para(ph.description, 8, [80,80,80]);
+        (ph.sections||[]).forEach(sec => {
+            subHead(sec.heading);
+            (sec.bullets||[]).forEach(b => bullet(b));
+            ctx.y += 2;
+        });
+        ctx.y += 6;
+    });
+
+    // Project summary table
+    npi(80);
+    bar('PROJECT SUMMARY', '', [27,58,107]);
+    const th2 = 16, rowH2 = 14;
+    doc.setFillColor(240,245,255); doc.rect(ml, ctx.y, tw, th2, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(27,58,107);
+    doc.text('Phase', ml + 6, ctx.y + th2 - 4);
+    doc.text('Timeline', ml + tw * 0.52, ctx.y + th2 - 4);
+    doc.text('Amount', pw - mr - 60, ctx.y + th2 - 4);
+    ctx.y += th2;
+    (est.phases||[]).forEach((ph, i) => {
+        doc.setFillColor(i%2 ? 248:255, i%2 ? 249:255, i%2 ? 250:255);
+        doc.rect(ml, ctx.y, tw, rowH2, 'F');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
+        doc.text((doc.splitTextToSize(String(ph.name), tw * 0.46)[0])||'', ml + 6, ctx.y + rowH2 - 4);
+        doc.text(String(ph.timeline||'—'), ml + tw * 0.52, ctx.y + rowH2 - 4);
+        doc.text(fmt(ph.total), pw - mr - 60, ctx.y + rowH2 - 4);
+        ctx.y += rowH2;
+    });
+    if (est.finalPayment) {
+        doc.setFillColor(240,245,255); doc.rect(ml, ctx.y, tw, rowH2, 'F');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
+        doc.text('Final Payment (on completion)', ml + 6, ctx.y + rowH2 - 4);
+        doc.text(fmt(est.finalPayment), pw - mr - 60, ctx.y + rowH2 - 4);
+        ctx.y += rowH2;
+    }
+    doc.setFillColor(249,115,22); doc.rect(ml, ctx.y, tw, 20, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(255,255,255);
+    doc.text('TOTAL PROJECT INVESTMENT', ml + 6, ctx.y + 14);
+    const totalW = doc.getTextWidth(fmt(est.total));
+    doc.text(fmt(est.total), pw - mr - totalW - 6, ctx.y + 14);
+    ctx.y += 26;
+
+    // Page for payment/warranty/notes
+    doc.addPage(); ctx.y = 50;
+    divider();
+    const colW2 = (tw - 10) / 2;
+    const sY2 = ctx.y;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(27,58,107);
+    doc.text('PAYMENT SCHEDULE', ml, ctx.y); ctx.y += 14;
+    (est.paymentNotes||[]).forEach(n => {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(40,40,40);
+        const ls = doc.splitTextToSize(String(n), colW2 - 4);
+        doc.text(ls, ml, ctx.y); ctx.y += ls.length * 11;
+    });
+    const lY2 = ctx.y;
+
+    ctx.y = sY2;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(27,58,107);
+    doc.text('WARRANTY', ml + colW2 + 10, ctx.y); ctx.y += 14;
+    (est.warranty||[]).forEach(w => {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(40,40,40);
+        const ls = doc.splitTextToSize(String(w), colW2 - 4);
+        doc.text(ls, ml + colW2 + 10, ctx.y); ctx.y += ls.length * 11;
+    });
+    ctx.y = Math.max(lY2, ctx.y) + 10;
+
+    if ((est.notes||[]).length) {
+        divider();
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(27,58,107);
+        doc.text('NOTES & CONDITIONS', ml, ctx.y); ctx.y += 13;
+        est.notes.forEach(n => bullet(n));
+    }
+    return doc;
+}
+
+function _genEstPDF_MoldRpt(est, job) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const pw = 612, ph = 792, ml = 50, mr = 50, tw = pw - ml - mr;
+    const { ctx, npi, header, infoGrid, para, bar, subHead, bullet, divider } = _mkEstH(doc, pw, ph, ml, mr, tw);
+    const today = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
+
+    header('Mold Remediation Report', today);
+    infoGrid([
+        ['Client',   job.clientName||'—', 'Date',    today],
+        ['Property', job.address||'—',    'Service', est.service||'Mold Remediation'],
+        ['Insurance',job.insCarrier||'—', 'Tech',    job.estimatorName||'Tony Vannoy'],
+        ['Claim #',  job.claimNum||'—',   'Job #',   job.jobNumber||'—'],
+    ]);
+
+    let sn = 1;
+    bar(sn++ + '. SUMMARY', '', [27,58,107]);
+    para(est.summary);
+
+    bar(sn++ + '. FINDINGS', '', [27,58,107]);
+    (est.findings||[]).forEach(f => bullet(f));
+    ctx.y += 4;
+
+    bar(sn++ + '. WORK PERFORMED', '', [27,58,107]);
+    (est.workPerformed||[]).forEach(sec => {
+        subHead(sec.heading);
+        (sec.bullets||[]).forEach(b => bullet(b));
+        ctx.y += 3;
+    });
+    ctx.y += 4;
+
+    if (est.airTesting) {
+        npi(100);
+        bar(sn++ + '. AIR QUALITY TESTING RESULTS', '', [27,58,107]);
+        if (est.airTesting.description) para(est.airTesting.description, 8, [60,60,60]);
+
+        const cw = [tw * 0.42, tw * 0.19, tw * 0.19, tw * 0.20];
+        const tHdrs = ['Spore Type / Category', 'Outdoor', 'Pre-Treatment', 'Post-Treatment'];
+        const tRH = 15;
+        doc.setFillColor(27,58,107); doc.rect(ml, ctx.y, tw, tRH, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(255,255,255);
+        let cx = ml + 4;
+        tHdrs.forEach((h2, i) => { doc.text(h2, cx, ctx.y + tRH - 4); cx += cw[i]; });
+        ctx.y += tRH;
+
+        (est.airTesting.rows||[]).forEach((row, i) => {
+            doc.setFillColor(i%2 ? 248:255, i%2 ? 249:255, i%2 ? 250:255);
+            doc.rect(ml, ctx.y, tw, tRH, 'F');
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(30,30,30);
+            cx = ml + 4;
+            [row.sporeType||'', row.outdoor||'', row.preTreat||'', row.postTreat||''].forEach((v,j) => {
+                doc.text(String(v), cx, ctx.y + tRH - 4); cx += cw[j];
+            });
+            ctx.y += tRH;
+        });
+
+        if (est.airTesting.totals) {
+            doc.setFillColor(220,230,245); doc.rect(ml, ctx.y, tw, tRH, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(27,58,107);
+            cx = ml + 4;
+            ['TOTAL', est.airTesting.totals.outdoor||'', est.airTesting.totals.preTreat||'', est.airTesting.totals.postTreat||''].forEach((v,j) => {
+                doc.text(String(v), cx, ctx.y + tRH - 4); cx += cw[j];
+            });
+            ctx.y += tRH;
+        }
+        ctx.y += 6;
+        if (est.airTesting.footnote) {
+            doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); doc.setTextColor(100,100,100);
+            doc.text(String(est.airTesting.footnote), ml, ctx.y); ctx.y += 12;
+        }
+        (est.airTesting.interpretation||[]).forEach(x => para(x, 8.5, [30,30,30]));
+        ctx.y += 4;
+    }
+
+    bar(sn++ + '. MOLD TYPES IDENTIFIED', '', [27,58,107]);
+    (est.moldTypes||[]).forEach(m => {
+        subHead(m.name);
+        para(m.description, 8, [60,60,60]);
+    });
+    ctx.y += 4;
+
+    bar(sn++ + '. WARRANTY', '', [27,58,107]);
+    (est.warranty||[]).forEach(w => bullet(w));
+    ctx.y += 8;
+    divider();
+
+    npi(50);
+    bar(sn++ + '. PHOTO DOCUMENTATION', '', [27,58,107]);
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(120,120,120);
+    doc.text('Photographs are stored in the job file and are available upon request.', ml + 6, ctx.y);
+    ctx.y += 20;
+
+    return doc;
+}
+
 // UTILITIES
 // ────────────────────────────────────────────────────────────
 function $(id) { return document.getElementById(id); }
